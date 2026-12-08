@@ -1,5 +1,10 @@
 # aws-terraform-lab 🚀
 
+[![ci](https://github.com/and3510/aws-terraform-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/and3510/aws-terraform-lab/actions/workflows/ci.yml)
+![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.10-7B42BC?logo=terraform&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-provider%20v6-FF9900?logo=amazonwebservices&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 Infraestrutura como Código com **Terraform** para **AWS**: módulos reutilizáveis e ambientes isolados (AWS real e laboratório local com LocalStack).
 
 O ambiente `aws/environments/dev` provisiona uma instância EC2 Ubuntu com Security Group restrito, IMDSv2 obrigatório e disco criptografado.
@@ -105,3 +110,16 @@ make init                                        # detecta backend.hcl automatic
 make check         # fmt-check + validate + lint
 pre-commit install # roda fmt/validate/tflint a cada commit
 ```
+
+O [CI](.github/workflows/ci.yml) roda a cada push e pull request:
+
+1. `terraform fmt -check`, `terraform validate` em todos os módulos e `tflint` (com o ruleset AWS);
+2. `apply` do ambiente `local` contra o LocalStack, confere que um segundo `plan` não tem mudanças (idempotência) e faz o `destroy`.
+
+## 🔑 Acesso sem SSH (opcional)
+
+O módulo `ec2-instance` aceita `iam_instance_profile`. Com um instance profile que tenha a policy `AmazonSSMManagedInstanceCore`, dá para entrar na instância pelo **SSM Session Manager** (`aws ssm start-session --target <id>`) sem abrir a porta 22.
+
+## 📄 Licença
+
+[MIT](LICENSE)

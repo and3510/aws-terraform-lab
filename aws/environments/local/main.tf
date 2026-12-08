@@ -28,15 +28,3 @@ module "server" {
   # LocalStack não implementa ModifyInstanceMetadataOptions
   manage_metadata_options = false
 }
-
-module "server2" {
-  source = "../../modules/ec2-instance"
-
-  name               = "${local.name}-server-2"
-  instance_type      = var.instance_type
-  ami_id             = var.ami_id
-  security_group_ids = [module.ssh_sg.id]
-
-  # LocalStack não implementa ModifyInstanceMetadataOptions
-  manage_metadata_options = false
-}

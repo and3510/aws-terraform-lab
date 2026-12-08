@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10"
+
+      - uses: terraform-linters/setup-tflint@v4
+
+      - name: terraform fmt
+        run: make fmt-check
+
+      - name: terraform validate
+        run: make validate
+
+      - name: tflint
+        run: make lint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  localstack:
+    # Aplica e destroi o ambiente local contra o LocalStack: testa os modulos
+    # de verdade, sem conta AWS e sem custo.
+    needs: static
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws/environments/local
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10"
+          terraform_wrapper: false
+
+      - name: Subir LocalStack
+        working-directory: .
+        run: make local-up
+
+      - run: terraform init -input=false
+      - run: terraform apply -auto-approve -input=false
+      - run: terraform output
+      - name: Segundo plan deve vir vazio
+        run: terraform plan -detailed-exitcode -input=false
+      - run: terraform destroy -auto-approve -input=false
+
+      - name: Derrubar LocalStack
+        if: always()
+        working-directory: .
+        run: make local-down

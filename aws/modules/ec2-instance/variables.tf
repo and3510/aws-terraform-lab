@@ -68,6 +68,12 @@ variable "root_volume_size" {
   default     = 8
 }
 
+variable "iam_instance_profile" {
+  description = "Instance profile IAM (ex.: com AmazonSSMManagedInstanceCore para acesso via SSM sem porta 22)"
+  type        = string
+  default     = null
+}
+
 variable "user_data" {
   description = "Script cloud-init / user data"
   type        = string

@@ -8,7 +8,7 @@ provider "aws" {
       Environment = var.environment
       Owner       = var.owner
       ManagedBy   = "terraform"
-      Repository  = "aws-terraform-cli"
+      Repository  = "aws-terraform-lab"
     }
   }
 }

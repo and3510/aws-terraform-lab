@@ -24,6 +24,7 @@ resource "aws_instance" "this" {
   vpc_security_group_ids      = var.security_group_ids
   associate_public_ip_address = var.associate_public_ip_address
   monitoring                  = var.detailed_monitoring
+  iam_instance_profile        = var.iam_instance_profile
   user_data                   = var.user_data
   user_data_replace_on_change = true
 
